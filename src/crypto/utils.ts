@@ -3,8 +3,8 @@
  * ArrayBuffer, Base64, and strings used throughout the E2EE layer.
  */
 
-/** ArrayBuffer → Base64 string */
-export function bufferToBase64(buffer: ArrayBuffer): string {
+/** ArrayBuffer/SharedArrayBuffer → Base64 string */
+export function bufferToBase64(buffer: ArrayBufferLike): string {
   const bytes = new Uint8Array(buffer);
   let binary = '';
   for (let i = 0; i < bytes.byteLength; i++) {
@@ -23,14 +23,14 @@ export function base64ToBuffer(base64: string): ArrayBuffer {
   return bytes.buffer;
 }
 
-/** string → ArrayBuffer (UTF-8) */
-export function stringToBuffer(str: string): ArrayBuffer {
-  return new TextEncoder().encode(str).buffer;
+/** string → Uint8Array (UTF-8) */
+export function stringToBuffer(str: string): Uint8Array {
+  return new TextEncoder().encode(str);
 }
 
-/** ArrayBuffer → string (UTF-8) */
-export function bufferToString(buffer: ArrayBuffer): string {
-  return new TextDecoder().decode(buffer);
+/** ArrayBuffer/SharedArrayBuffer → string (UTF-8) */
+export function bufferToString(buffer: ArrayBufferLike): string {
+  return new TextDecoder().decode(new Uint8Array(buffer));
 }
 
 /** Generate cryptographically random bytes */

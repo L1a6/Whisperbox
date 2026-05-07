@@ -25,7 +25,7 @@ interface MessageState {
   clearError: () => void;
 }
 
-export const useMessageStore = create<MessageState>((set, get) => ({
+export const useMessageStore = create<MessageState>((set) => ({
   conversations: {},
   activeConversationId: null,
   isSending: false,
