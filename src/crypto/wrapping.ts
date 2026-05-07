@@ -14,7 +14,7 @@ const RSA_IMPORT_ALGORITHM: RsaHashedImportParams = {
   hash: 'SHA-256',
 };
 
-export function generateSalt(): Uint8Array {
+export function generateSalt(): Uint8Array<ArrayBuffer> {
   return randomBytes(SALT_LENGTH);
 }
 
@@ -22,13 +22,13 @@ export function saltToBase64(salt: Uint8Array): string {
   return bufferToBase64(salt.buffer);
 }
 
-export function base64ToSalt(saltBase64: string): Uint8Array {
-  return new Uint8Array(base64ToBuffer(saltBase64));
+export function base64ToSalt(saltBase64: string): Uint8Array<ArrayBuffer> {
+  return new Uint8Array(base64ToBuffer(saltBase64)) as Uint8Array<ArrayBuffer>;
 }
 
 export async function deriveWrappingKey(
   password: string,
-  salt: Uint8Array,
+  salt: Uint8Array<ArrayBuffer>,
 ): Promise<CryptoKey> {
   const passwordKey = await crypto.subtle.importKey(
     'raw',

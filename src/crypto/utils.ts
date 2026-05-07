@@ -3,6 +3,14 @@
  * ArrayBuffer, Base64, and strings used throughout the E2EE layer.
  */
 
+type ByteArray = Uint8Array<ArrayBuffer>;
+
+function copyToArrayBuffer(view: Uint8Array): ArrayBuffer {
+  const buffer = new ArrayBuffer(view.byteLength);
+  new Uint8Array(buffer).set(view);
+  return buffer;
+}
+
 /** ArrayBuffer/SharedArrayBuffer → Base64 string */
 export function bufferToBase64(buffer: ArrayBufferLike): string {
   const bytes = new Uint8Array(buffer);
@@ -20,12 +28,13 @@ export function base64ToBuffer(base64: string): ArrayBuffer {
   for (let i = 0; i < binary.length; i++) {
     bytes[i] = binary.charCodeAt(i);
   }
-  return bytes.buffer;
+  return copyToArrayBuffer(bytes);
 }
 
-/** string → Uint8Array (UTF-8) */
-export function stringToBuffer(str: string): Uint8Array {
-  return new TextEncoder().encode(str);
+/** string → ArrayBuffer (UTF-8) */
+export function stringToBuffer(str: string): ArrayBuffer {
+  const encoded = new TextEncoder().encode(str);
+  return copyToArrayBuffer(encoded);
 }
 
 /** ArrayBuffer/SharedArrayBuffer → string (UTF-8) */
@@ -34,8 +43,9 @@ export function bufferToString(buffer: ArrayBufferLike): string {
 }
 
 /** Generate cryptographically random bytes */
-export function randomBytes(length: number): Uint8Array {
-  return crypto.getRandomValues(new Uint8Array(length));
+export function randomBytes(length: number): ByteArray {
+  const bytes = new Uint8Array(length) as ByteArray;
+  return crypto.getRandomValues(bytes);
 }
 
 /** Generate a cryptographically random nonce (base64) for replay attack prevention */
