@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { isAxiosError } from 'axios';
 import {
   storeTokens,
   clearTokens,
@@ -177,18 +178,43 @@ export const useAuthStore = create<AuthState>((set) => ({
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function extractErrorMessage(err: unknown): string | null {
-  if (err && typeof err === 'object' && 'response' in err) {
-    const response = (err as { response?: { data?: unknown } }).response;
-    const data = response?.data as
-      | { message?: string; detail?: string | Array<{ msg?: string }> }
+  if (isAxiosError(err)) {
+    if (err.code === 'ECONNABORTED') {
+      return 'Request timed out. Please try again.';
+    }
+    if (!err.response) {
+      return 'Network error. Please check your connection.';
+    }
+
+    const data = err.response.data as
+      | {
+          message?: string;
+          detail?: string | Array<{ msg?: string; message?: string }> | { message?: string };
+          error?: string;
+          errors?: Array<{ msg?: string; message?: string }>;
+        }
+      | string
       | undefined;
-    if (!data) return null;
-    if (typeof data.message === 'string') return data.message;
-    if (typeof data.detail === 'string') return data.detail;
-    if (Array.isArray(data.detail) && data.detail.length > 0) {
-      return data.detail[0]?.msg ?? null;
+
+    if (typeof data === 'string') return data;
+    if (data) {
+      if (typeof data.message === 'string') return data.message;
+      if (typeof data.error === 'string') return data.error;
+      if (typeof data.detail === 'string') return data.detail;
+      if (data.detail && typeof data.detail === 'object' && 'message' in data.detail) {
+        const message = (data.detail as { message?: string }).message;
+        if (typeof message === 'string') return message;
+      }
+      if (Array.isArray(data.detail) && data.detail.length > 0) {
+        return data.detail[0]?.msg ?? data.detail[0]?.message ?? null;
+      }
+      if (Array.isArray(data.errors) && data.errors.length > 0) {
+        return data.errors[0]?.msg ?? data.errors[0]?.message ?? null;
+      }
     }
   }
+
+  if (err instanceof Error && err.message) return err.message;
   return null;
 }
 

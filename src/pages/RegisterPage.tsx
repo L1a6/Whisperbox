@@ -16,6 +16,7 @@ export function RegisterPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState<Step>('form');
   const [fieldErrors, setFieldErrors] = useState<{
     username?: string;
@@ -36,8 +37,13 @@ export function RegisterPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting || isLoading || step !== 'form') return;
+    setIsSubmitting(true);
     clearError();
-    if (!validate()) return;
+    if (!validate()) {
+      setIsSubmitting(false);
+      return;
+    }
 
     setStep('generating-keys');
     try {
@@ -46,6 +52,8 @@ export function RegisterPage() {
       setTimeout(() => navigate('/chat'), 1200);
     } catch {
       setStep('form');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 

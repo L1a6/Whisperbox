@@ -13,6 +13,7 @@ export function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ username?: string; password?: string }>({});
 
   const validate = (): boolean => {
@@ -27,13 +28,20 @@ export function LoginPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting || isLoading) return;
+    setIsSubmitting(true);
     clearError();
-    if (!validate()) return;
+    if (!validate()) {
+      setIsSubmitting(false);
+      return;
+    }
     try {
       await login({ username: username.trim(), password });
       navigate('/chat');
     } catch {
       // Error is set in store
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
